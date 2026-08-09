@@ -101,6 +101,7 @@
   .toprow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
   .pair{font-family:var(--mono);font-weight:700;font-size:17px;letter-spacing:.02em}
   .chip{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.07em;padding:4px 9px;border-radius:6px;background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+  .chip.pchip{color:var(--cyan);border-color:rgba(34,224,214,.3)}
   .res{font-family:var(--mono);font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.06em}
   .res.win{background:rgba(52,226,155,.14);color:var(--win);border:1px solid rgba(52,226,155,.3)}
   .res.loss{background:rgba(255,84,112,.14);color:var(--loss);border:1px solid rgba(255,84,112,.3)}
@@ -207,6 +208,9 @@
         <div><label>Cặp tiền</label><input id="f_pair" placeholder="XAUUSD" list="pairs" autocomplete="off"><datalist id="pairs"><option>XAUUSD<option>EURUSD<option>GBPUSD<option>USDJPY<option>BTCUSD<option>ETHUSD<option>US30<option>NAS100</datalist></div>
         <div><label>Khung giờ</label><select id="f_session"><option value="">— chọn —</option><option>Á (Asia)</option><option>London</option><option>New York</option><option>London–NY Overlap</option></select></div>
         <div><label>Khung thời gian</label><select id="f_tf"><option value="">— chọn —</option><option>M1</option><option>M5</option><option>M15</option><option>M30</option><option>H1</option><option>H4</option><option>D1</option></select></div>
+        <div><label>Giá vào lệnh</label><input id="f_entry" placeholder="2400.50" inputmode="decimal" autocomplete="off"></div>
+        <div><label>Stop Loss (SL)</label><input id="f_sl" placeholder="2395.00" inputmode="decimal" autocomplete="off"></div>
+        <div><label>Take Profit (TP)</label><input id="f_tp" placeholder="2412.00" inputmode="decimal" autocomplete="off"></div>
         <div class="full"><label>Phương pháp</label><input id="f_method" placeholder="Wyckoff / VSA / Breakout / SMC …" list="methods" autocomplete="off"><datalist id="methods"><option>Wyckoff<option>VSA<option>Breakout<option>SMC<option>Price Action<option>Supply/Demand</datalist></div>
         <div class="full"><label>Lý do vào lệnh</label><textarea id="f_reason" placeholder="Setup, tín hiệu xác nhận, vùng vào lệnh …"></textarea></div>
         <div class="full"><label>Kết quả</label>
@@ -293,7 +297,8 @@ const KEY='trade_journal_v1';
 const $=s=>document.querySelector(s);
 let trades=JSON.parse(localStorage.getItem(KEY)||'[]');
 // migrate old single-image field -> imgs array
-trades.forEach(t=>{if(t.img&&!t.imgs){t.imgs=[t.img];delete t.img;}if(!t.imgs)t.imgs=[];});
+trades.forEach(t=>{if(t.img&&!t.imgs){t.imgs=[t.img];delete t.img;}if(!t.imgs)t.imgs=[];
+  if(t.entry===undefined)t.entry='';if(t.sl===undefined)t.sl='';if(t.tp===undefined)t.tp='';});
 let curImgs=[],curResult=null;
 const RES={win:'Thắng',loss:'Thua',be:'Hòa/BE'};
 
@@ -320,6 +325,7 @@ const drop=$('#drop'),fimg=$('#f_img');
 drop.onclick=()=>fimg.click();
 fimg.onchange=e=>{[...e.target.files].forEach(readImg);fimg.value='';};
 window.addEventListener('paste',e=>{
+  if($('#modal')&&$('#modal').classList.contains('on'))return;
   if(!$('#new').classList.contains('on'))return;
   const imgs=[...e.clipboardData.items].filter(i=>i.type.startsWith('image'));
   if(imgs.length){imgs.forEach(i=>readImg(i.getAsFile()));toast('Đã dán '+imgs.length+' ảnh ✓');}
@@ -354,6 +360,7 @@ window.rmImg=i=>{curImgs.splice(i,1);renderThumbs();};
 $('#save').onclick=()=>{
   const t={id:Date.now(),date:$('#f_date').value,pair:$('#f_pair').value.trim().toUpperCase(),
     session:$('#f_session').value,tf:$('#f_tf').value,method:$('#f_method').value.trim(),
+    entry:$('#f_entry').value.trim(),sl:$('#f_sl').value.trim(),tp:$('#f_tp').value.trim(),
     reason:$('#f_reason').value.trim(),result:curResult,imgs:curImgs.slice()};
   if(!t.pair){toast('⚠ Nhập cặp tiền');return;}
   if(!t.result){toast('⚠ Chọn kết quả');return;}
@@ -361,7 +368,7 @@ $('#save').onclick=()=>{
 };
 $('#clear').onclick=clearForm;
 function clearForm(){
-  ['#f_pair','#f_method','#f_reason','#f_session','#f_tf'].forEach(s=>$(s).value='');
+  ['#f_pair','#f_method','#f_reason','#f_session','#f_tf','#f_entry','#f_sl','#f_tp'].forEach(s=>$(s).value='');
   curImgs=[];curResult=null;renderThumbs();
   $('#f_result').querySelectorAll('button').forEach(x=>x.classList.remove('pick'));
 }
@@ -384,6 +391,7 @@ function entryHTML(t){
         ${t.method?`<span class="chip">${esc(t.method)}</span>`:''}
         ${t.session?`<span class="chip">${esc(t.session)}</span>`:''}
         ${t.tf?`<span class="chip">${t.tf}</span>`:''}
+        ${t.entry?`<span class="chip pchip">@ ${esc(t.entry)}</span>`:''}
       </div>
       ${t.reason?`<div class="reason">${esc(t.reason)}</div>`:''}
     </div>
@@ -391,24 +399,110 @@ function entryHTML(t){
   </div>`;
 }
 
-// ---- detail modal ----
-window.detail=id=>{
+// ---- detail + edit modal ----
+let editImgs=[];
+window.detail=id=>{renderDetail(id,false);};
+function renderDetail(id,editing){
   const t=trades.find(x=>x.id===id);if(!t)return;
+  $('#sheet').innerHTML=editing?editForm(t):viewDetail(t);
+  $('#modal').classList.add('on');
+  if(editing)wireEdit(t);
+}
+function viewDetail(t){
   const kv=[['Ngày',t.date],['Cặp tiền',t.pair],['Kết quả',RES[t.result]],
-    ['Phương pháp',t.method||'—'],['Khung giờ',t.session||'—'],['Khung thời gian',t.tf||'—']];
-  $('#sheet').innerHTML=`
+    ['Phương pháp',t.method||'—'],['Khung giờ',t.session||'—'],['Khung thời gian',t.tf||'—'],
+    ['Giá vào lệnh',t.entry||'—'],['Stop Loss',t.sl||'—'],['Take Profit',t.tp||'—']];
+  return `
     <button class="x" onclick="closeModal()">✕</button>
     <div class="dhead"><span class="pair">${t.pair}</span><span class="res ${t.result}">${RES[t.result]}</span><span class="chip">${t.date}</span></div>
     <div class="kv">${kv.map(([k,v])=>`<div class="item"><div class="k">${k}</div><div class="val">${esc(v)}</div></div>`).join('')}</div>
     ${t.reason?`<div class="dsec">Lý do vào lệnh</div><div class="dreason">${esc(t.reason)}</div>`:''}
     <div class="dsec">Ảnh chart ${t.imgs.length?`(${t.imgs.length})`:''}</div>
-    ${t.imgs.length?`<div class="gallery">${t.imgs.map(src=>`<img src="${src}" onclick="lightbox2('${src.slice(0,40)}',this)">`).join('')}</div>`:'<div class="empty" style="padding:30px">Không có ảnh chart.</div>'}
-    <button class="btn ghost modal-del" onclick="del(${t.id},true)">Xóa lệnh này</button>`;
-  $('#modal').classList.add('on');
-};
+    ${t.imgs.length?`<div class="gallery">${t.imgs.map(src=>`<img src="${src}" onclick="lightbox2('',this)">`).join('')}</div>`:'<div class="empty" style="padding:30px">Không có ảnh chart.</div>'}
+    <div style="margin-top:22px;display:flex;gap:11px;flex-wrap:wrap">
+      <button class="btn" onclick="startEdit(${t.id})">✎ Sửa lệnh</button>
+      <button class="btn ghost" onclick="del(${t.id},true)">Xóa lệnh này</button>
+    </div>`;
+}
+window.startEdit=id=>{const t=trades.find(x=>x.id===id);editImgs=t.imgs.slice();renderDetail(id,true);};
+function editForm(t){
+  const opt=(cur,arr)=>arr.map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('');
+  const sess=['Á (Asia)','London','New York','London–NY Overlap'];
+  const tfs=['M1','M5','M15','M30','H1','H4','D1'];
+  return `
+    <button class="x" onclick="detail(${t.id})">✕</button>
+    <div class="dhead"><span class="pair" style="font-size:18px">✎ Sửa lệnh</span></div>
+    <div class="grid" style="margin-top:18px">
+      <div><label>Ngày</label><input type="date" id="e_date" value="${t.date}"></div>
+      <div><label>Cặp tiền</label><input id="e_pair" value="${esc(t.pair)}"></div>
+      <div><label>Khung giờ</label><select id="e_session"><option value="">— chọn —</option>${opt(t.session,sess)}</select></div>
+      <div><label>Khung thời gian</label><select id="e_tf"><option value="">— chọn —</option>${opt(t.tf,tfs)}</select></div>
+      <div><label>Giá vào lệnh</label><input id="e_entry" value="${esc(t.entry||'')}" inputmode="decimal"></div>
+      <div><label>Stop Loss (SL)</label><input id="e_sl" value="${esc(t.sl||'')}" inputmode="decimal"></div>
+      <div><label>Take Profit (TP)</label><input id="e_tp" value="${esc(t.tp||'')}" inputmode="decimal"></div>
+      <div class="full"><label>Phương pháp</label><input id="e_method" value="${esc(t.method||'')}"></div>
+      <div class="full"><label>Lý do vào lệnh</label><textarea id="e_reason">${esc(t.reason||'')}</textarea></div>
+      <div class="full"><label>Kết quả</label>
+        <div class="seg" id="e_result">
+          <button type="button" data-v="win"${t.result==='win'?' class="pick"':''}>▲ Thắng</button>
+          <button type="button" data-v="loss"${t.result==='loss'?' class="pick"':''}>▼ Thua</button>
+          <button type="button" data-v="be"${t.result==='be'?' class="pick"':''}>■ Hòa / BE</button>
+        </div>
+      </div>
+      <div class="full"><label>Ảnh chart</label>
+        <div class="drop" id="e_drop">Nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd> để dán, hoặc click chọn / kéo-thả<input type="file" id="e_img" accept="image/*" multiple hidden></div>
+        <div class="thumbs" id="e_thumbs"></div>
+      </div>
+    </div>
+    <div style="margin-top:20px;display:flex;gap:11px">
+      <button class="btn" id="e_save">Lưu thay đổi →</button>
+      <button class="btn ghost" onclick="detail(${t.id})">Hủy</button>
+    </div>`;
+}
+function wireEdit(t){
+  let curRes=t.result;
+  $('#e_result').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    $('#e_result').querySelectorAll('button').forEach(x=>x.classList.remove('pick'));
+    b.classList.add('pick');curRes=b.dataset.v;});
+  const drop=$('#e_drop'),fi=$('#e_img');
+  drop.onclick=()=>fi.click();
+  fi.onchange=e=>{[...e.target.files].forEach(f=>readImgTo(f,editImgs,drawEditThumbs));fi.value='';};
+  drop.addEventListener('paste',e=>e.stopPropagation());
+  ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag');}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag');}));
+  drop.addEventListener('drop',e=>{[...e.dataTransfer.files].filter(f=>f.type.startsWith('image')).forEach(f=>readImgTo(f,editImgs,drawEditThumbs));});
+  drawEditThumbs();
+  $('#e_save').onclick=()=>{
+    t.date=$('#e_date').value;t.pair=$('#e_pair').value.trim().toUpperCase();
+    t.session=$('#e_session').value;t.tf=$('#e_tf').value;
+    t.entry=$('#e_entry').value.trim();t.sl=$('#e_sl').value.trim();t.tp=$('#e_tp').value.trim();
+    t.method=$('#e_method').value.trim();t.reason=$('#e_reason').value.trim();
+    t.result=curRes;t.imgs=editImgs.slice();
+    if(!t.pair){toast('⚠ Nhập cặp tiền');return;}
+    persist();detail(t.id);renderLog();renderDay();toast('Đã cập nhật ✓');
+  };
+}
+function drawEditThumbs(){
+  $('#e_thumbs').innerHTML=editImgs.map((src,i)=>`<div class="thumb-item"><img src="${src}"><button class="rm" onclick="rmEditImg(${i})">✕</button></div>`).join('');
+}
+window.rmEditImg=i=>{editImgs.splice(i,1);drawEditThumbs();};
+// paste into edit modal
+window.addEventListener('paste',e=>{
+  if($('#modal').classList.contains('on')&&$('#e_drop')){
+    const imgs=[...e.clipboardData.items].filter(i=>i.type.startsWith('image'));
+    if(imgs.length){imgs.forEach(i=>readImgTo(i.getAsFile(),editImgs,drawEditThumbs));toast('Đã dán '+imgs.length+' ảnh ✓');}
+  }
+});
+function readImgTo(file,arr,cb){
+  const r=new FileReader();
+  r.onload=()=>{const img=new Image();img.onload=()=>{
+    const max=1100,sc=Math.min(1,max/img.width);const c=document.createElement('canvas');
+    c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    arr.push(c.toDataURL('image/jpeg',.72));cb();};img.src=r.result;};
+  r.readAsDataURL(file);
+}
 window.closeModal=()=>$('#modal').classList.remove('on');
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
-// lightbox from element (avoids passing giant dataURL through inline attr)
 window.lightbox2=(_,el)=>{$('#lbImg').src=el.src;$('#lb').classList.add('on');};
 $('#lb').onclick=()=>$('#lb').classList.remove('on');
 
@@ -507,8 +601,12 @@ function extractDeals(rows){
   }
   if(hi<0)return [];
   const col=(...names)=>{for(const n of names){const idx=H.findIndex(h=>h===n);if(idx>=0)return idx;}for(const n of names){const idx=H.findIndex(h=>h.includes(n));if(idx>=0)return idx;}return -1;};
+  // MT5 report has two "price" columns (open then close); grab the first as entry
+  const priceIdxs=H.map((h,i)=>({h,i})).filter(o=>o.h==='price'||o.h.includes('price')||o.h.includes('giá')).map(o=>o.i);
   const ci={time:col('open time','time','thời gian'),sym:col('symbol','cặp'),type:col('type','loại'),
-    profit:col('profit','lợi nhuận'),vol:col('volume','khối lượng')};
+    profit:col('profit','lợi nhuận'),vol:col('volume','khối lượng'),
+    entry:priceIdxs[0]!=null?priceIdxs[0]:-1,sl:col('s / l','s/l','sl','stop'),tp:col('t / p','t/p','tp','take')};
+  const num=v=>{const s=String(v==null?'':v).replace(/\s|,/g,'');return(s===''||isNaN(parseFloat(s)))?'':s;};
   const out=[];
   for(let i=hi+1;i<rows.length;i++){
     const r=rows[i]||[];
@@ -526,6 +624,7 @@ function extractDeals(rows){
       date,pair:sym,
       result:profit>0?'win':(profit<0?'loss':'be'),
       profit,side:type.includes('buy')?'BUY':(type.includes('sell')?'SELL':''),
+      entry:ci.entry>=0?num(r[ci.entry]):'',sl:ci.sl>=0?num(r[ci.sl]):'',tp:ci.tp>=0?num(r[ci.tp]):'',
       timeStr
     });
   }
@@ -571,6 +670,7 @@ function commitImport(){
     trades.unshift({
       id:Date.now()+Math.floor(Math.random()*9999),
       date:d.date,pair:d.pair,session:'',tf:'',method:'',
+      entry:d.entry||'',sl:d.sl||'',tp:d.tp||'',
       reason:d.side?`[MT5] ${d.side} · Lời/Lỗ: ${d.profit>0?'+':''}${d.profit}`:`[MT5] Lời/Lỗ: ${d.profit>0?'+':''}${d.profit}`,
       result:d.result,imgs:[],mtKey:d.key
     });
