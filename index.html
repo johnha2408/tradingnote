@@ -6,6 +6,7 @@
 <title>Trade Journal · Nhật ký giao dịch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root{
     --bg:#07090d; --bg2:#0b0e14; --panel:#0f141d; --panel2:#131a25;
@@ -160,6 +161,25 @@
   .gallery img:hover{border-color:var(--cyan);transform:scale(1.015)}
   .modal-del{margin-top:22px}
 
+  /* import */
+  .import-card{margin-top:16px;background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+  .import-card .ih{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+  .import-card .ih .ic{width:30px;height:30px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--cyan);flex-shrink:0}
+  .import-card .ih h3{font-size:14px;font-weight:600}
+  .import-card .ih .ca{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--mut);transition:.2s}
+  .import-card.open .ih .ca{transform:rotate(180deg)}
+  .import-body{display:none;margin-top:16px}
+  .import-card.open .import-body{display:block;animation:fade .3s}
+  .import-body p{color:var(--mut);font-size:13px;margin-bottom:12px;line-height:1.6}
+  .import-body ol{color:var(--mut);font-size:13px;margin:0 0 14px 18px;line-height:1.7}
+  .import-body code{font-family:var(--mono);font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--cyan)}
+  .import-preview{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;max-height:280px;overflow:auto}
+  .import-preview table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+  .import-preview th{text-align:left;color:var(--cyan);padding:6px 10px;border-bottom:1px solid var(--line2);position:sticky;top:0;background:var(--bg);text-transform:uppercase;letter-spacing:.06em;font-size:9.5px}
+  .import-preview td{padding:6px 10px;border-bottom:1px solid var(--line);color:var(--ink)}
+  .import-preview td.w{color:var(--win)}.import-preview td.l{color:var(--loss)}
+  .import-preview tr.dup td{color:var(--dim);text-decoration:line-through}
+  .import-note{font-family:var(--mono);font-size:11px;color:var(--mut);margin-top:12px;letter-spacing:.03em}
   .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--panel2);border:1px solid var(--win);color:var(--win);padding:12px 22px;border-radius:11px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.05em;z-index:70;opacity:0;transition:.3s;box-shadow:0 0 30px -8px var(--win)}
   .toast.on{transform:translateX(-50%) translateY(0);opacity:1}
 </style>
@@ -209,6 +229,28 @@
       <div style="margin-top:22px;display:flex;gap:11px">
         <button class="btn" id="save">Lưu giao dịch →</button>
         <button class="btn ghost" id="clear">Xóa form</button>
+      </div>
+    </div>
+
+    <div class="import-card" id="importCard">
+      <div class="ih" id="importHead">
+        <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></div>
+        <h3>Import từ MT5</h3>
+        <span class="ca">▾</span>
+      </div>
+      <div class="import-body">
+        <p>Nhập nhanh các lệnh đã đóng từ MetaTrader 5. Tool đọc file <b>report</b> và tự tạo lệnh (cặp tiền, ngày, thắng/thua theo lời-lỗ). Phần phương pháp, lý do, ảnh chart bạn bổ sung sau bằng cách mở từng lệnh.</p>
+        <ol>
+          <li>Trong MT5, mở tab <code>History</code> (Ctrl+T → History).</li>
+          <li>Chuột phải vào vùng lịch sử → <code>Report</code> → <code>XLSX</code> (hoặc HTML).</li>
+          <li>Kéo-thả file vào ô dưới, hoặc click chọn.</li>
+        </ol>
+        <div class="drop" id="impDrop">
+          Click chọn / kéo-thả file report <b>.xlsx · .html · .csv</b> từ MT5
+          <div class="hint">// hỗ trợ cả report tiêu chuẩn lẫn CSV export</div>
+          <input type="file" id="impFile" accept=".xlsx,.xls,.htm,.html,.csv" hidden>
+        </div>
+        <div id="impPreview"></div>
       </div>
     </div>
   </section>
@@ -411,6 +453,130 @@ function group(sel,field){
     if(t.result==='win')map[k].w++;else if(t.result==='loss')map[k].l++;});
   const rows=Object.entries(map).map(([k,v])=>{const dec=v.w+v.l,wr=dec?Math.round(v.w/dec*100):0;return{k,...v,wr,dec};}).sort((a,b)=>b.wr-a.wr||b.n-a.n);
   $(sel).innerHTML=rows.length?rows.map(r=>`<div class="brow"><div class="name">${esc(r.k)}</div><div class="n">${r.w}/${r.dec}</div><div class="bar"><i style="width:${r.wr}%"></i></div><div class="pct" style="color:${r.wr>=50?'var(--win)':'var(--loss)'}">${r.wr}%</div></div>`).join(''):'<div style="padding:15px 0;color:var(--mut);font-family:var(--mono);font-size:13px">Chưa có dữ liệu.</div>';
+}
+
+// ---- IMPORT MT5 ----
+$('#importHead').onclick=()=>$('#importCard').classList.toggle('open');
+const impDrop=$('#impDrop'),impFile=$('#impFile');
+impDrop.onclick=()=>impFile.click();
+impFile.onchange=e=>{if(e.target.files[0])handleImport(e.target.files[0]);impFile.value='';};
+['dragover','dragenter'].forEach(ev=>impDrop.addEventListener(ev,e=>{e.preventDefault();impDrop.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>impDrop.addEventListener(ev,e=>{e.preventDefault();impDrop.classList.remove('drag');}));
+impDrop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)handleImport(f);});
+
+let pendingImport=[];
+function handleImport(file){
+  const ext=file.name.split('.').pop().toLowerCase();
+  const reader=new FileReader();
+  reader.onload=()=>{
+    let rows=[];
+    try{
+      if(ext==='csv'){
+        const wb=XLSX.read(reader.result,{type:'string'});
+        rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,blankrows:false});
+      }else if(ext==='htm'||ext==='html'){
+        rows=parseHtmlReport(reader.result);
+      }else{ // xlsx/xls
+        const wb=XLSX.read(new Uint8Array(reader.result),{type:'array'});
+        rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,blankrows:false});
+      }
+      const deals=extractDeals(rows);
+      if(!deals.length){toast('⚠ Không tìm thấy lệnh trong file');$('#impPreview').innerHTML='<div class="import-note">Không nhận diện được cột lệnh. Hãy chắc đây là file Report (History) của MT5, không phải file dữ liệu giá.</div>';return;}
+      showImportPreview(deals);
+    }catch(err){console.error(err);toast('⚠ Không đọc được file');}
+  };
+  if(ext==='csv'||ext==='htm'||ext==='html')reader.readAsText(file);else reader.readAsArrayBuffer(file);
+}
+
+function parseHtmlReport(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const trs=[...doc.querySelectorAll('tr')];
+  return trs.map(tr=>[...tr.querySelectorAll('td,th')].map(td=>td.textContent.trim()));
+}
+
+// find the deals/positions table and map columns
+function extractDeals(rows){
+  // locate header row containing Symbol + Profit + Time
+  let hi=-1,H=[];
+  for(let i=0;i<rows.length;i++){
+    const r=(rows[i]||[]).map(c=>String(c==null?'':c).toLowerCase().trim());
+    const hasSym=r.some(c=>c==='symbol'||c==='cặp'||c.includes('symbol'));
+    const hasProfit=r.some(c=>c==='profit'||c.includes('profit')||c.includes('lợi nhuận'));
+    const hasTime=r.some(c=>c.includes('time')||c.includes('thời gian')||c.includes('open time'));
+    if(hasSym&&hasProfit&&hasTime){hi=i;H=r;break;}
+  }
+  if(hi<0)return [];
+  const col=(...names)=>{for(const n of names){const idx=H.findIndex(h=>h===n);if(idx>=0)return idx;}for(const n of names){const idx=H.findIndex(h=>h.includes(n));if(idx>=0)return idx;}return -1;};
+  const ci={time:col('open time','time','thời gian'),sym:col('symbol','cặp'),type:col('type','loại'),
+    profit:col('profit','lợi nhuận'),vol:col('volume','khối lượng')};
+  const out=[];
+  for(let i=hi+1;i<rows.length;i++){
+    const r=rows[i]||[];
+    const sym=String(r[ci.sym]||'').trim().toUpperCase();
+    if(!sym||!/^[A-Z0-9._#]{3,}$/.test(sym))continue; // skip summary/blank rows
+    const profRaw=String(r[ci.profit]!=null?r[ci.profit]:'').replace(/\s|,/g,'');
+    if(profRaw===''||isNaN(parseFloat(profRaw)))continue;
+    const profit=parseFloat(profRaw);
+    const timeStr=String(r[ci.time]||'').trim();
+    const date=parseDate(timeStr);
+    if(!date)continue;
+    const type=String(r[ci.type]||'').trim().toLowerCase();
+    out.push({
+      key:sym+'|'+timeStr+'|'+profit.toFixed(2),
+      date,pair:sym,
+      result:profit>0?'win':(profit<0?'loss':'be'),
+      profit,side:type.includes('buy')?'BUY':(type.includes('sell')?'SELL':''),
+      timeStr
+    });
+  }
+  return out;
+}
+function parseDate(s){
+  // MT5: "2026.08.09 14:32:05"  or  "2026-08-09 14:32"
+  let m=s.match(/(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+  if(m)return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m=s.match(/(\d{1,2})[.\-\/](\d{1,2})[.\-\/](\d{4})/); // dd.mm.yyyy
+  if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  return null;
+}
+
+function showImportPreview(deals){
+  const existing=new Set(trades.map(t=>t.mtKey).filter(Boolean));
+  deals.forEach(d=>d.dup=existing.has(d.key));
+  pendingImport=deals;
+  const fresh=deals.filter(d=>!d.dup).length,dup=deals.length-fresh;
+  const rowsHtml=deals.slice(0,60).map(d=>`
+    <tr class="${d.dup?'dup':''}">
+      <td>${d.date}</td><td>${d.pair}</td><td>${d.side||'—'}</td>
+      <td class="${d.result==='win'?'w':d.result==='loss'?'l':''}">${d.result==='win'?'WIN':d.result==='loss'?'LOSS':'BE'}</td>
+      <td>${d.profit>0?'+':''}${d.profit}</td>
+    </tr>`).join('');
+  $('#impPreview').innerHTML=`
+    <div class="import-preview">
+      <table><thead><tr><th>Ngày</th><th>Cặp</th><th>Lệnh</th><th>KQ</th><th>Lời/Lỗ</th></tr></thead>
+      <tbody>${rowsHtml}</tbody></table>
+    </div>
+    <div class="import-note">Tìm thấy <b style="color:var(--cyan)">${deals.length}</b> lệnh · <b style="color:var(--win)">${fresh} mới</b>${dup?` · ${dup} đã có (bỏ qua)`:''}${deals.length>60?' · (xem trước 60 dòng đầu)':''}</div>
+    <div style="margin-top:14px;display:flex;gap:11px">
+      <button class="btn" id="impConfirm"${fresh?'':' disabled style="opacity:.5"'}>Thêm ${fresh} lệnh mới →</button>
+      <button class="btn ghost" id="impCancel">Hủy</button>
+    </div>`;
+  $('#impConfirm').onclick=commitImport;
+  $('#impCancel').onclick=()=>{$('#impPreview').innerHTML='';pendingImport=[];};
+}
+function commitImport(){
+  const fresh=pendingImport.filter(d=>!d.dup);
+  if(!fresh.length)return;
+  fresh.reverse().forEach(d=>{ // reverse so newest ends up on top after unshift
+    trades.unshift({
+      id:Date.now()+Math.floor(Math.random()*9999),
+      date:d.date,pair:d.pair,session:'',tf:'',method:'',
+      reason:d.side?`[MT5] ${d.side} · Lời/Lỗ: ${d.profit>0?'+':''}${d.profit}`:`[MT5] Lời/Lỗ: ${d.profit>0?'+':''}${d.profit}`,
+      result:d.result,imgs:[],mtKey:d.key
+    });
+  });
+  persist();updateCount();$('#impPreview').innerHTML='';pendingImport=[];
+  toast(`Đã thêm ${fresh.length} lệnh ✓`);
 }
 
 // ---- misc ----
