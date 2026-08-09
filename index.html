@@ -31,7 +31,6 @@
   }
   .wrap{max-width:1200px;margin:0 auto;padding:28px 22px 100px}
 
-  /* header */
   header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
   .logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--cyan),var(--lime));display:flex;align-items:center;justify-content:center;box-shadow:var(--glow);flex-shrink:0}
   .logo svg{width:22px;height:22px}
@@ -41,16 +40,14 @@
   .dot{width:7px;height:7px;border-radius:50%;background:var(--win);box-shadow:0 0 10px var(--win);animation:pulse 2s infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
-  /* tabs */
   .tabs{display:flex;gap:6px;margin-bottom:26px;flex-wrap:wrap}
-  .tab{position:relative;background:var(--panel);border:1px solid var(--line);color:var(--mut);padding:10px 18px;border-radius:10px;font-family:var(--mono);font-size:12px;font-weight:500;cursor:pointer;letter-spacing:.03em;transition:.18s;overflow:hidden}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--mut);padding:10px 18px;border-radius:10px;font-family:var(--mono);font-size:12px;font-weight:500;cursor:pointer;letter-spacing:.03em;transition:.18s}
   .tab:hover{color:var(--ink);border-color:var(--line2)}
   .tab.on{color:var(--bg);background:linear-gradient(135deg,var(--cyan),var(--lime));border-color:transparent;font-weight:600;box-shadow:var(--glow)}
   .view{display:none;animation:fade .35s ease}
   .view.on{display:block}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-  /* card / form */
   .card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:24px;position:relative}
   .card::before{content:'';position:absolute;inset:0;border-radius:16px;padding:1px;background:linear-gradient(140deg,rgba(34,224,214,.25),transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
@@ -74,25 +71,30 @@
   .drop:hover{border-color:var(--cyan);color:var(--ink);background:rgba(34,224,214,.03)}
   .drop.drag{border-color:var(--cyan);background:rgba(34,224,214,.06)}
   .drop kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px solid var(--line2);border-radius:5px;padding:2px 7px;color:var(--cyan);margin:0 2px}
-  .drop.has{padding:10px}
-  .drop.has img{max-height:200px;border-radius:8px;display:block;margin:0 auto;border:1px solid var(--line)}
   .drop .hint{margin-top:9px;font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.05em}
+  /* thumbnails grid inside form */
+  .thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .thumbs:empty{display:none}
+  .thumb-item{position:relative;width:96px;height:96px;border-radius:9px;overflow:hidden;border:1px solid var(--line2);background:var(--bg)}
+  .thumb-item img{width:100%;height:100%;object-fit:cover}
+  .thumb-item .rm{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:6px;border:none;background:rgba(7,9,13,.82);color:var(--loss);cursor:pointer;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center}
+  .thumb-item .rm:hover{background:var(--loss);color:#fff}
+  .thumb-count{font-family:var(--mono);font-size:10px;color:var(--cyan);letter-spacing:.1em;margin-top:6px}
 
   .btn{background:linear-gradient(135deg,var(--cyan),var(--lime));color:#04120f;border:none;padding:13px 26px;border-radius:10px;font-weight:700;font-family:var(--sans);cursor:pointer;font-size:14px;transition:.15s;box-shadow:var(--glow)}
   .btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
   .btn.ghost{background:none;border:1px solid var(--line2);color:var(--mut);box-shadow:none}
   .btn.ghost:hover{color:var(--ink);border-color:var(--mut);transform:none}
 
-  /* filters */
   .filters{display:flex;gap:11px;flex-wrap:wrap;margin-bottom:20px;align-items:flex-end}
   .filters .fld{display:flex;flex-direction:column}
   .filters select,.filters input{width:auto;min-width:140px;font-size:13px;padding:9px 12px}
 
-  /* entry */
-  .entry{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:13px;display:grid;grid-template-columns:auto 1fr auto;gap:17px;align-items:start;transition:.18s}
-  .entry:hover{border-color:var(--line2);transform:translateX(2px)}
-  .entry .thumb{width:104px;height:104px;border-radius:10px;background:var(--bg);border:1px solid var(--line);object-fit:cover;cursor:zoom-in;transition:.15s}
-  .entry .thumb:hover{border-color:var(--cyan)}
+  .entry{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:13px;display:grid;grid-template-columns:auto 1fr auto;gap:17px;align-items:start;transition:.18s;cursor:pointer}
+  .entry:hover{border-color:var(--cyan);transform:translateX(2px);box-shadow:0 0 26px -14px var(--cyan)}
+  .entry .thumb{width:104px;height:104px;border-radius:10px;background:var(--bg);border:1px solid var(--line);object-fit:cover;position:relative}
+  .thumb-wrap{position:relative;width:104px;height:104px;flex-shrink:0}
+  .thumb-wrap .badge{position:absolute;bottom:6px;right:6px;font-family:var(--mono);font-size:9.5px;font-weight:600;background:rgba(7,9,13,.85);border:1px solid var(--line2);color:var(--cyan);padding:2px 7px;border-radius:6px;letter-spacing:.05em}
   .entry .noimg{width:104px;height:104px;border-radius:10px;background:var(--bg);border:1px dashed var(--line2);display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:10px;font-family:var(--mono);text-align:center;letter-spacing:.08em}
   .entry .meta{min-width:0}
   .toprow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
@@ -102,12 +104,11 @@
   .res.win{background:rgba(52,226,155,.14);color:var(--win);border:1px solid rgba(52,226,155,.3)}
   .res.loss{background:rgba(255,84,112,.14);color:var(--loss);border:1px solid rgba(255,84,112,.3)}
   .res.be{background:rgba(125,139,160,.14);color:var(--be);border:1px solid var(--line2)}
-  .reason{color:var(--mut);font-size:13px;margin-top:5px;white-space:pre-wrap;line-height:1.5}
+  .reason{color:var(--mut);font-size:13px;margin-top:5px;white-space:pre-wrap;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .del{background:none;border:none;color:var(--dim);cursor:pointer;font-size:17px;line-height:1;padding:5px;border-radius:6px;transition:.15s}
   .del:hover{color:var(--loss);background:rgba(255,84,112,.1)}
   .empty{text-align:center;color:var(--mut);padding:66px 20px;font-family:var(--mono);font-size:13px;border:1px dashed var(--line);border-radius:14px;letter-spacing:.03em}
 
-  /* stats */
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:14px;margin-bottom:26px}
   .stat{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:19px;position:relative;overflow:hidden}
   .stat::after{content:'';position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(34,224,214,.1),transparent 70%)}
@@ -129,28 +130,45 @@
   @media(max-width:600px){
     body{background-size:auto,auto,32px 32px,32px 32px}
     .entry{grid-template-columns:1fr}
-    .entry .thumb,.entry .noimg{width:100%;height:180px}
+    .entry .thumb-wrap,.entry .noimg{width:100%;height:180px}
+    .entry .thumb{width:100%;height:180px}
     .brow{grid-template-columns:1fr 48px 1fr 56px;gap:9px}
     .stat .v{font-size:28px}
   }
 
-  .lb{display:none;position:fixed;inset:0;background:rgba(3,5,8,.92);z-index:50;align-items:center;justify-content:center;padding:34px;cursor:zoom-out;backdrop-filter:blur(4px)}
+  /* lightbox */
+  .lb{display:none;position:fixed;inset:0;background:rgba(3,5,8,.92);z-index:60;align-items:center;justify-content:center;padding:34px;cursor:zoom-out;backdrop-filter:blur(4px)}
   .lb.on{display:flex}
   .lb img{max-width:100%;max-height:100%;border-radius:10px;border:1px solid var(--line2);box-shadow:0 20px 60px -20px rgba(34,224,214,.4)}
-  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--panel2);border:1px solid var(--win);color:var(--win);padding:12px 22px;border-radius:11px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.05em;z-index:60;opacity:0;transition:.3s;box-shadow:0 0 30px -8px var(--win)}
+
+  /* detail modal */
+  .modal{display:none;position:fixed;inset:0;background:rgba(3,5,8,.8);z-index:50;padding:30px 20px;overflow-y:auto;backdrop-filter:blur(6px)}
+  .modal.on{display:block;animation:fade .25s ease}
+  .sheet{max-width:760px;margin:0 auto;background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line2);border-radius:18px;padding:26px;position:relative;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+  .sheet .x{position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:9px;border:1px solid var(--line2);background:var(--bg);color:var(--mut);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .sheet .x:hover{color:var(--loss);border-color:var(--loss)}
+  .sheet .dhead{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-bottom:6px;padding-right:44px}
+  .sheet .dhead .pair{font-size:24px}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+  .kv .item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .kv .item .k{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.13em;color:var(--mut);margin-bottom:5px}
+  .kv .item .val{font-size:14px;font-weight:600}
+  .dsec{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--cyan);margin:18px 0 9px}
+  .dreason{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;white-space:pre-wrap;color:var(--ink);font-size:14px;line-height:1.6}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .gallery img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;border:1px solid var(--line2);cursor:zoom-in;transition:.15s}
+  .gallery img:hover{border-color:var(--cyan);transform:scale(1.015)}
+  .modal-del{margin-top:22px}
+
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--panel2);border:1px solid var(--win);color:var(--win);padding:12px 22px;border-radius:11px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.05em;z-index:70;opacity:0;transition:.3s;box-shadow:0 0 30px -8px var(--win)}
   .toast.on{transform:translateX(-50%) translateY(0);opacity:1}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#04120f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M15 6h4v4"/></svg>
-    </div>
-    <div>
-      <h1>Trade Journal</h1>
-      <div class="sub">Nhật ký giao dịch</div>
-    </div>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#04120f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M15 6h4v4"/></svg></div>
+    <div><h1>Trade Journal</h1><div class="sub">Nhật ký giao dịch</div></div>
     <div class="live"><span class="dot"></span>LOCAL · <span id="cnt">0</span> LỆNH</div>
   </header>
 
@@ -178,12 +196,14 @@
             <button type="button" data-v="be">■ Hòa / BE</button>
           </div>
         </div>
-        <div class="full"><label>Ảnh chart</label>
+        <div class="full"><label>Ảnh chart (nhiều ảnh)</label>
           <div class="drop" id="drop">
-            Nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd> để dán ảnh chart, hoặc click chọn / kéo-thả file
-            <div class="hint">// screenshot từ TradingView / MT5 dán thẳng vào đây</div>
-            <input type="file" id="f_img" accept="image/*" hidden>
+            Nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd> để dán ảnh, hoặc click chọn / kéo-thả nhiều file
+            <div class="hint">// dán lần lượt nhiều screenshot — tất cả sẽ được thêm vào lệnh</div>
+            <input type="file" id="f_img" accept="image/*" multiple hidden>
           </div>
+          <div class="thumbs" id="thumbs"></div>
+          <div class="thumb-count" id="thumbCount"></div>
         </div>
       </div>
       <div style="margin-top:22px;display:flex;gap:11px">
@@ -207,9 +227,7 @@
 
   <!-- DAY -->
   <section class="view" id="day">
-    <div class="filters">
-      <div class="fld"><label>Chọn ngày giao dịch</label><input type="date" id="day_date"></div>
-    </div>
+    <div class="filters"><div class="fld"><label>Chọn ngày giao dịch</label><input type="date" id="day_date"></div></div>
     <div id="dayStats" class="stats" style="margin-bottom:20px"></div>
     <div id="dayList"></div>
   </section>
@@ -217,15 +235,14 @@
   <!-- DASH -->
   <section class="view" id="dash">
     <div class="stats" id="statCards"></div>
-    <h2 class="sec">Win rate theo phương pháp</h2>
-    <div class="breakdown" id="byMethod"></div>
-    <h2 class="sec">Win rate theo khung giờ</h2>
-    <div class="breakdown" id="bySession"></div>
-    <h2 class="sec">Win rate theo khung thời gian</h2>
-    <div class="breakdown" id="byTf"></div>
+    <h2 class="sec">Win rate theo phương pháp</h2><div class="breakdown" id="byMethod"></div>
+    <h2 class="sec">Win rate theo khung giờ</h2><div class="breakdown" id="bySession"></div>
+    <h2 class="sec">Win rate theo khung thời gian</h2><div class="breakdown" id="byTf"></div>
   </section>
 </div>
 
+<!-- detail modal -->
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="lb" id="lb"><img id="lbImg" alt=""></div>
 <div class="toast" id="toast">Đã lưu ✓</div>
 
@@ -233,12 +250,13 @@
 const KEY='trade_journal_v1';
 const $=s=>document.querySelector(s);
 let trades=JSON.parse(localStorage.getItem(KEY)||'[]');
-let curImg=null,curResult=null;
-const RES={win:['Thắng'],loss:['Thua'],be:['Hòa/BE']};
+// migrate old single-image field -> imgs array
+trades.forEach(t=>{if(t.img&&!t.imgs){t.imgs=[t.img];delete t.img;}if(!t.imgs)t.imgs=[];});
+let curImgs=[],curResult=null;
+const RES={win:'Thắng',loss:'Thua',be:'Hòa/BE'};
 
 updateCount();
 
-// tabs
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
@@ -250,24 +268,23 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 
 $('#f_date').value=new Date().toISOString().slice(0,10);
 
-// result
 $('#f_result').querySelectorAll('button').forEach(b=>b.onclick=()=>{
   $('#f_result').querySelectorAll('button').forEach(x=>x.classList.remove('pick'));
   b.classList.add('pick');curResult=b.dataset.v;
 });
 
-// image: click, file, paste, drag-drop
+// ---- images (multi) ----
 const drop=$('#drop'),fimg=$('#f_img');
 drop.onclick=()=>fimg.click();
-fimg.onchange=e=>{if(e.target.files[0])readImg(e.target.files[0]);};
+fimg.onchange=e=>{[...e.target.files].forEach(readImg);fimg.value='';};
 window.addEventListener('paste',e=>{
   if(!$('#new').classList.contains('on'))return;
-  const it=[...e.clipboardData.items].find(i=>i.type.startsWith('image'));
-  if(it){readImg(it.getAsFile());toast('Đã dán ảnh ✓');}
+  const imgs=[...e.clipboardData.items].filter(i=>i.type.startsWith('image'));
+  if(imgs.length){imgs.forEach(i=>readImg(i.getAsFile()));toast('Đã dán '+imgs.length+' ảnh ✓');}
 });
 ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag');}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag');}));
-drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image'))readImg(f);});
+drop.addEventListener('drop',e=>{[...e.dataTransfer.files].filter(f=>f.type.startsWith('image')).forEach(readImg);});
 
 function readImg(file){
   const r=new FileReader();
@@ -278,44 +295,49 @@ function readImg(file){
       const c=document.createElement('canvas');
       c.width=img.width*sc;c.height=img.height*sc;
       c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-      curImg=c.toDataURL('image/jpeg',.72);
-      drop.classList.add('has');
-      drop.innerHTML='<img src="'+curImg+'"><div class="hint">click để đổi ảnh khác</div>';
+      curImgs.push(c.toDataURL('image/jpeg',.72));
+      renderThumbs();
     };
     img.src=r.result;
   };
   r.readAsDataURL(file);
 }
+function renderThumbs(){
+  $('#thumbs').innerHTML=curImgs.map((src,i)=>`<div class="thumb-item"><img src="${src}"><button class="rm" onclick="rmImg(${i})" title="Xóa ảnh">✕</button></div>`).join('');
+  $('#thumbCount').textContent=curImgs.length?curImgs.length+' ảnh đã thêm':'';
+}
+window.rmImg=i=>{curImgs.splice(i,1);renderThumbs();};
 
-// save
+// ---- save ----
 $('#save').onclick=()=>{
   const t={id:Date.now(),date:$('#f_date').value,pair:$('#f_pair').value.trim().toUpperCase(),
     session:$('#f_session').value,tf:$('#f_tf').value,method:$('#f_method').value.trim(),
-    reason:$('#f_reason').value.trim(),result:curResult,img:curImg};
-  if(!t.pair){toast('⚠ Nhập cặp tiền',1);return;}
-  if(!t.result){toast('⚠ Chọn kết quả',1);return;}
+    reason:$('#f_reason').value.trim(),result:curResult,imgs:curImgs.slice()};
+  if(!t.pair){toast('⚠ Nhập cặp tiền');return;}
+  if(!t.result){toast('⚠ Chọn kết quả');return;}
   trades.unshift(t);persist();clearForm();updateCount();toast('Đã lưu ✓');
 };
 $('#clear').onclick=clearForm;
 function clearForm(){
   ['#f_pair','#f_method','#f_reason','#f_session','#f_tf'].forEach(s=>$(s).value='');
-  curImg=null;curResult=null;
-  drop.classList.remove('has');
-  drop.innerHTML='Nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd> để dán ảnh chart, hoặc click chọn / kéo-thả file<div class="hint">// screenshot từ TradingView / MT5 dán thẳng vào đây</div><input type="file" id="f_img" accept="image/*" hidden>';
-  const ni=$('#drop input');fimg2();
+  curImgs=[];curResult=null;renderThumbs();
+  $('#f_result').querySelectorAll('button').forEach(x=>x.classList.remove('pick'));
 }
-function fimg2(){const el=$('#drop input');if(el){el.onchange=e=>{if(e.target.files[0])readImg(e.target.files[0]);};}}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(trades));}catch(e){toast('⚠ Bộ nhớ đầy',1);}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(trades));}catch(e){toast('⚠ Bộ nhớ đầy');}}
 function updateCount(){$('#cnt').textContent=trades.length;}
 
-// entry template
-function entryHTML(t){return `
-  <div class="entry">
-    ${t.img?`<img class="thumb" src="${t.img}" onclick="lightbox('${t.id}')">`:'<div class="noimg">NO<br>CHART</div>'}
+// ---- entry card ----
+function entryHTML(t){
+  const first=t.imgs&&t.imgs[0];
+  const thumb=first
+    ?`<div class="thumb-wrap"><img class="thumb" src="${first}">${t.imgs.length>1?`<span class="badge">+${t.imgs.length-1}</span>`:''}</div>`
+    :'<div class="noimg">NO<br>CHART</div>';
+  return `<div class="entry" onclick="detail(${t.id})">
+    ${thumb}
     <div class="meta">
       <div class="toprow">
         <span class="pair">${t.pair}</span>
-        <span class="res ${t.result}">${RES[t.result][0]}</span>
+        <span class="res ${t.result}">${RES[t.result]}</span>
         <span class="chip">${t.date}</span>
         ${t.method?`<span class="chip">${esc(t.method)}</span>`:''}
         ${t.session?`<span class="chip">${esc(t.session)}</span>`:''}
@@ -323,10 +345,32 @@ function entryHTML(t){return `
       </div>
       ${t.reason?`<div class="reason">${esc(t.reason)}</div>`:''}
     </div>
-    <button class="del" onclick="del(${t.id})" title="Xóa">✕</button>
-  </div>`;}
+    <button class="del" onclick="event.stopPropagation();del(${t.id})" title="Xóa">✕</button>
+  </div>`;
+}
 
-// LOG
+// ---- detail modal ----
+window.detail=id=>{
+  const t=trades.find(x=>x.id===id);if(!t)return;
+  const kv=[['Ngày',t.date],['Cặp tiền',t.pair],['Kết quả',RES[t.result]],
+    ['Phương pháp',t.method||'—'],['Khung giờ',t.session||'—'],['Khung thời gian',t.tf||'—']];
+  $('#sheet').innerHTML=`
+    <button class="x" onclick="closeModal()">✕</button>
+    <div class="dhead"><span class="pair">${t.pair}</span><span class="res ${t.result}">${RES[t.result]}</span><span class="chip">${t.date}</span></div>
+    <div class="kv">${kv.map(([k,v])=>`<div class="item"><div class="k">${k}</div><div class="val">${esc(v)}</div></div>`).join('')}</div>
+    ${t.reason?`<div class="dsec">Lý do vào lệnh</div><div class="dreason">${esc(t.reason)}</div>`:''}
+    <div class="dsec">Ảnh chart ${t.imgs.length?`(${t.imgs.length})`:''}</div>
+    ${t.imgs.length?`<div class="gallery">${t.imgs.map(src=>`<img src="${src}" onclick="lightbox2('${src.slice(0,40)}',this)">`).join('')}</div>`:'<div class="empty" style="padding:30px">Không có ảnh chart.</div>'}
+    <button class="btn ghost modal-del" onclick="del(${t.id},true)">Xóa lệnh này</button>`;
+  $('#modal').classList.add('on');
+};
+window.closeModal=()=>$('#modal').classList.remove('on');
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+// lightbox from element (avoids passing giant dataURL through inline attr)
+window.lightbox2=(_,el)=>{$('#lbImg').src=el.src;$('#lb').classList.add('on');};
+$('#lb').onclick=()=>$('#lb').classList.remove('on');
+
+// ---- LOG ----
 function renderLog(){
   fillFilter('#flt_pair','pair');fillFilter('#flt_method','method');
   const fp=$('#flt_pair').value,fm=$('#flt_method').value,fr=$('#flt_result').value,fd=$('#flt_date').value;
@@ -342,28 +386,22 @@ function fillFilter(sel,field){
 ['#flt_pair','#flt_method','#flt_result','#flt_date'].forEach(s=>$(s).onchange=renderLog);
 $('#flt_reset').onclick=()=>{['#flt_pair','#flt_method','#flt_result','#flt_date'].forEach(s=>$(s).value='');renderLog();};
 
-// DAY
+// ---- DAY ----
 $('#day_date').onchange=renderDay;
 function renderDay(){
-  const d=$('#day_date');
-  if(!d.value)d.value=new Date().toISOString().slice(0,10);
+  const d=$('#day_date');if(!d.value)d.value=new Date().toISOString().slice(0,10);
   const list=trades.filter(t=>t.date===d.value);
   const w=list.filter(t=>t.result==='win').length,l=list.filter(t=>t.result==='loss').length,
         be=list.length-w-l,dec=w+l,wr=dec?Math.round(w/dec*100):0;
-  $('#dayStats').innerHTML=list.length?`
-    ${stat('Lệnh trong ngày',list.length)}
-    ${stat('Win rate',wr+'%',wr>=50?'win':'loss')}
-    ${stat('Thắng',w,'win')}${stat('Thua',l,'loss')}${stat('Hòa/BE',be)}`:'';
+  $('#dayStats').innerHTML=list.length?`${stat('Lệnh trong ngày',list.length)}${stat('Win rate',wr+'%',wr>=50?'win':'loss')}${stat('Thắng',w,'win')}${stat('Thua',l,'loss')}${stat('Hòa/BE',be)}`:'';
   $('#dayList').innerHTML=list.length?list.map(entryHTML).join(''):'<div class="empty">Không có giao dịch trong ngày này.</div>';
 }
 
-// DASH
+// ---- DASH ----
 function renderDash(){
   const n=trades.length,w=trades.filter(t=>t.result==='win').length,
         l=trades.filter(t=>t.result==='loss').length,be=n-w-l,dec=w+l,wr=dec?Math.round(w/dec*100):0;
-  $('#statCards').innerHTML=`
-    ${stat('Tổng lệnh',n)}${stat('Win rate',wr+'%',wr>=50?'win':'loss')}
-    ${stat('Thắng',w,'win')}${stat('Thua',l,'loss')}${stat('Hòa / BE',be)}`;
+  $('#statCards').innerHTML=`${stat('Tổng lệnh',n)}${stat('Win rate',wr+'%',wr>=50?'win':'loss')}${stat('Thắng',w,'win')}${stat('Thua',l,'loss')}${stat('Hòa / BE',be)}`;
   group('#byMethod','method');group('#bySession','session');group('#byTf','tf');
 }
 function stat(k,v,cls=''){return `<div class="stat"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`;}
@@ -371,21 +409,13 @@ function group(sel,field){
   const map={};
   trades.forEach(t=>{const k=t[field]||'(không rõ)';(map[k]=map[k]||{w:0,l:0,n:0});map[k].n++;
     if(t.result==='win')map[k].w++;else if(t.result==='loss')map[k].l++;});
-  const rows=Object.entries(map).map(([k,v])=>{const dec=v.w+v.l,wr=dec?Math.round(v.w/dec*100):0;return{k,...v,wr,dec};})
-    .sort((a,b)=>b.wr-a.wr||b.n-a.n);
-  $(sel).innerHTML=rows.length?rows.map(r=>`
-    <div class="brow">
-      <div class="name">${esc(r.k)}</div>
-      <div class="n">${r.w}/${r.dec}</div>
-      <div class="bar"><i style="width:${r.wr}%"></i></div>
-      <div class="pct" style="color:${r.wr>=50?'var(--win)':'var(--loss)'}">${r.wr}%</div>
-    </div>`).join(''):'<div style="padding:15px 0;color:var(--mut);font-family:var(--mono);font-size:13px">Chưa có dữ liệu.</div>';
+  const rows=Object.entries(map).map(([k,v])=>{const dec=v.w+v.l,wr=dec?Math.round(v.w/dec*100):0;return{k,...v,wr,dec};}).sort((a,b)=>b.wr-a.wr||b.n-a.n);
+  $(sel).innerHTML=rows.length?rows.map(r=>`<div class="brow"><div class="name">${esc(r.k)}</div><div class="n">${r.w}/${r.dec}</div><div class="bar"><i style="width:${r.wr}%"></i></div><div class="pct" style="color:${r.wr>=50?'var(--win)':'var(--loss)'}">${r.wr}%</div></div>`).join(''):'<div style="padding:15px 0;color:var(--mut);font-family:var(--mono);font-size:13px">Chưa có dữ liệu.</div>';
 }
 
-// misc
-window.del=id=>{if(confirm('Xóa lệnh này?')){trades=trades.filter(t=>t.id!==id);persist();updateCount();renderLog();renderDay();}};
-window.lightbox=id=>{const t=trades.find(x=>x.id==id);if(t&&t.img){$('#lbImg').src=t.img;$('#lb').classList.add('on');}};
-$('#lb').onclick=()=>$('#lb').classList.remove('on');
+// ---- misc ----
+window.del=(id,fromModal)=>{if(confirm('Xóa lệnh này?')){trades=trades.filter(t=>t.id!==id);persist();updateCount();if(fromModal)closeModal();renderLog();renderDay();}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('#lb').classList.remove('on');}});
 let tmr;function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('on');clearTimeout(tmr);tmr=setTimeout(()=>el.classList.remove('on'),1800);}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 </script>
