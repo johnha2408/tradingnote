@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade Journal · Nhật ký giao dịch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07090d; --bg2:#0b0e14; --panel:#0f141d; --panel2:#131a25;
+    --line:#1e2836; --line2:#2a3648;
+    --ink:#e8eef7; --mut:#7d8ba0; --dim:#4a5568;
+    --cyan:#22e0d6; --lime:#b6ff3d; --amber:#ffb02e;
+    --win:#34e29b; --loss:#ff5470; --be:#7d8ba0;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --sans:'Space Grotesk',system-ui,sans-serif;
+    --glow:0 0 0 1px rgba(34,224,214,.15),0 0 24px -6px rgba(34,224,214,.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;
+    background-image:
+      radial-gradient(900px 500px at 85% -5%,rgba(34,224,214,.07),transparent 60%),
+      radial-gradient(700px 600px at 5% 10%,rgba(182,255,61,.045),transparent 55%),
+      linear-gradient(rgba(30,40,54,.35) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(30,40,54,.35) 1px,transparent 1px);
+    background-size:auto,auto,44px 44px,44px 44px;
+    min-height:100vh;
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:28px 22px 100px}
+
+  /* header */
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+  .logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--cyan),var(--lime));display:flex;align-items:center;justify-content:center;box-shadow:var(--glow);flex-shrink:0}
+  .logo svg{width:22px;height:22px}
+  header h1{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+  header .sub{font-family:var(--mono);font-size:10.5px;color:var(--cyan);letter-spacing:.22em;text-transform:uppercase}
+  .live{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--mut);display:flex;align-items:center;gap:7px;letter-spacing:.1em}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--win);box-shadow:0 0 10px var(--win);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;margin-bottom:26px;flex-wrap:wrap}
+  .tab{position:relative;background:var(--panel);border:1px solid var(--line);color:var(--mut);padding:10px 18px;border-radius:10px;font-family:var(--mono);font-size:12px;font-weight:500;cursor:pointer;letter-spacing:.03em;transition:.18s;overflow:hidden}
+  .tab:hover{color:var(--ink);border-color:var(--line2)}
+  .tab.on{color:var(--bg);background:linear-gradient(135deg,var(--cyan),var(--lime));border-color:transparent;font-weight:600;box-shadow:var(--glow)}
+  .view{display:none;animation:fade .35s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* card / form */
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:24px;position:relative}
+  .card::before{content:'';position:absolute;inset:0;border-radius:16px;padding:1px;background:linear-gradient(140deg,rgba(34,224,214,.25),transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+  label{display:block;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);margin-bottom:7px}
+  input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:11px 13px;font-family:var(--sans);font-size:14px;transition:.15s}
+  input::placeholder,textarea::placeholder{color:var(--dim)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,224,214,.12)}
+  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%237d8ba0' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+  textarea{resize:vertical;min-height:76px}
+  .full{grid-column:1/-1}
+  input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.6)}
+
+  .seg{display:flex;gap:9px}
+  .seg button{flex:1;background:var(--bg);border:1px solid var(--line);color:var(--mut);padding:12px;border-radius:9px;font-weight:600;cursor:pointer;font-size:13px;font-family:var(--sans);transition:.15s;display:flex;align-items:center;justify-content:center;gap:7px}
+  .seg button:hover{border-color:var(--line2);color:var(--ink)}
+  .seg button.pick[data-v=win]{background:rgba(52,226,155,.13);border-color:var(--win);color:var(--win);box-shadow:0 0 20px -8px var(--win)}
+  .seg button.pick[data-v=loss]{background:rgba(255,84,112,.13);border-color:var(--loss);color:var(--loss);box-shadow:0 0 20px -8px var(--loss)}
+  .seg button.pick[data-v=be]{background:rgba(125,139,160,.14);border-color:var(--be);color:var(--ink)}
+
+  .drop{border:1.5px dashed var(--line2);border-radius:11px;padding:22px;text-align:center;color:var(--mut);cursor:pointer;font-size:13px;transition:.18s;background:var(--bg)}
+  .drop:hover{border-color:var(--cyan);color:var(--ink);background:rgba(34,224,214,.03)}
+  .drop.drag{border-color:var(--cyan);background:rgba(34,224,214,.06)}
+  .drop kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px solid var(--line2);border-radius:5px;padding:2px 7px;color:var(--cyan);margin:0 2px}
+  .drop.has{padding:10px}
+  .drop.has img{max-height:200px;border-radius:8px;display:block;margin:0 auto;border:1px solid var(--line)}
+  .drop .hint{margin-top:9px;font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.05em}
+
+  .btn{background:linear-gradient(135deg,var(--cyan),var(--lime));color:#04120f;border:none;padding:13px 26px;border-radius:10px;font-weight:700;font-family:var(--sans);cursor:pointer;font-size:14px;transition:.15s;box-shadow:var(--glow)}
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+  .btn.ghost{background:none;border:1px solid var(--line2);color:var(--mut);box-shadow:none}
+  .btn.ghost:hover{color:var(--ink);border-color:var(--mut);transform:none}
+
+  /* filters */
+  .filters{display:flex;gap:11px;flex-wrap:wrap;margin-bottom:20px;align-items:flex-end}
+  .filters .fld{display:flex;flex-direction:column}
+  .filters select,.filters input{width:auto;min-width:140px;font-size:13px;padding:9px 12px}
+
+  /* entry */
+  .entry{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:13px;display:grid;grid-template-columns:auto 1fr auto;gap:17px;align-items:start;transition:.18s}
+  .entry:hover{border-color:var(--line2);transform:translateX(2px)}
+  .entry .thumb{width:104px;height:104px;border-radius:10px;background:var(--bg);border:1px solid var(--line);object-fit:cover;cursor:zoom-in;transition:.15s}
+  .entry .thumb:hover{border-color:var(--cyan)}
+  .entry .noimg{width:104px;height:104px;border-radius:10px;background:var(--bg);border:1px dashed var(--line2);display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:10px;font-family:var(--mono);text-align:center;letter-spacing:.08em}
+  .entry .meta{min-width:0}
+  .toprow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+  .pair{font-family:var(--mono);font-weight:700;font-size:17px;letter-spacing:.02em}
+  .chip{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.07em;padding:4px 9px;border-radius:6px;background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+  .res{font-family:var(--mono);font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.06em}
+  .res.win{background:rgba(52,226,155,.14);color:var(--win);border:1px solid rgba(52,226,155,.3)}
+  .res.loss{background:rgba(255,84,112,.14);color:var(--loss);border:1px solid rgba(255,84,112,.3)}
+  .res.be{background:rgba(125,139,160,.14);color:var(--be);border:1px solid var(--line2)}
+  .reason{color:var(--mut);font-size:13px;margin-top:5px;white-space:pre-wrap;line-height:1.5}
+  .del{background:none;border:none;color:var(--dim);cursor:pointer;font-size:17px;line-height:1;padding:5px;border-radius:6px;transition:.15s}
+  .del:hover{color:var(--loss);background:rgba(255,84,112,.1)}
+  .empty{text-align:center;color:var(--mut);padding:66px 20px;font-family:var(--mono);font-size:13px;border:1px dashed var(--line);border-radius:14px;letter-spacing:.03em}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:14px;margin-bottom:26px}
+  .stat{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:19px;position:relative;overflow:hidden}
+  .stat::after{content:'';position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(34,224,214,.1),transparent 70%)}
+  .stat .k{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);margin-bottom:10px}
+  .stat .v{font-size:34px;font-weight:700;font-family:var(--mono);letter-spacing:-.02em;line-height:1}
+  .stat .v.win{color:var(--win)}.stat .v.loss{color:var(--loss)}
+
+  h2.sec{font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.16em;color:var(--cyan);margin:0 0 13px;display:flex;align-items:center;gap:10px}
+  h2.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .breakdown{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:6px 22px 14px;margin-bottom:24px}
+  .brow{display:grid;grid-template-columns:1fr 64px 1.3fr 66px;gap:16px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+  .brow:last-child{border-bottom:none}
+  .brow .name{font-weight:600;font-size:14px}
+  .brow .n{font-family:var(--mono);font-size:11.5px;color:var(--mut);text-align:right}
+  .bar{background:var(--bg);border-radius:6px;height:10px;overflow:hidden;border:1px solid var(--line)}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--loss),var(--amber) 50%,var(--win));border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .pct{font-family:var(--mono);font-weight:700;text-align:right;font-size:15px}
+
+  @media(max-width:600px){
+    body{background-size:auto,auto,32px 32px,32px 32px}
+    .entry{grid-template-columns:1fr}
+    .entry .thumb,.entry .noimg{width:100%;height:180px}
+    .brow{grid-template-columns:1fr 48px 1fr 56px;gap:9px}
+    .stat .v{font-size:28px}
+  }
+
+  .lb{display:none;position:fixed;inset:0;background:rgba(3,5,8,.92);z-index:50;align-items:center;justify-content:center;padding:34px;cursor:zoom-out;backdrop-filter:blur(4px)}
+  .lb.on{display:flex}
+  .lb img{max-width:100%;max-height:100%;border-radius:10px;border:1px solid var(--line2);box-shadow:0 20px 60px -20px rgba(34,224,214,.4)}
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--panel2);border:1px solid var(--win);color:var(--win);padding:12px 22px;border-radius:11px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.05em;z-index:60;opacity:0;transition:.3s;box-shadow:0 0 30px -8px var(--win)}
+  .toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#04120f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M15 6h4v4"/></svg>
+    </div>
+    <div>
+      <h1>Trade Journal</h1>
+      <div class="sub">Nhật ký giao dịch</div>
+    </div>
+    <div class="live"><span class="dot"></span>LOCAL · <span id="cnt">0</span> LỆNH</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="new">◈ Ghi lệnh</button>
+    <button class="tab" data-tab="log">Nhật ký</button>
+    <button class="tab" data-tab="day">Theo ngày</button>
+    <button class="tab" data-tab="dash">Thống kê</button>
+  </div>
+
+  <!-- NEW -->
+  <section class="view on" id="new">
+    <div class="card">
+      <div class="grid">
+        <div><label>Ngày giao dịch</label><input type="date" id="f_date"></div>
+        <div><label>Cặp tiền</label><input id="f_pair" placeholder="XAUUSD" list="pairs" autocomplete="off"><datalist id="pairs"><option>XAUUSD<option>EURUSD<option>GBPUSD<option>USDJPY<option>BTCUSD<option>ETHUSD<option>US30<option>NAS100</datalist></div>
+        <div><label>Khung giờ</label><select id="f_session"><option value="">— chọn —</option><option>Á (Asia)</option><option>London</option><option>New York</option><option>London–NY Overlap</option></select></div>
+        <div><label>Khung thời gian</label><select id="f_tf"><option value="">— chọn —</option><option>M1</option><option>M5</option><option>M15</option><option>M30</option><option>H1</option><option>H4</option><option>D1</option></select></div>
+        <div class="full"><label>Phương pháp</label><input id="f_method" placeholder="Wyckoff / VSA / Breakout / SMC …" list="methods" autocomplete="off"><datalist id="methods"><option>Wyckoff<option>VSA<option>Breakout<option>SMC<option>Price Action<option>Supply/Demand</datalist></div>
+        <div class="full"><label>Lý do vào lệnh</label><textarea id="f_reason" placeholder="Setup, tín hiệu xác nhận, vùng vào lệnh …"></textarea></div>
+        <div class="full"><label>Kết quả</label>
+          <div class="seg" id="f_result">
+            <button type="button" data-v="win">▲ Thắng</button>
+            <button type="button" data-v="loss">▼ Thua</button>
+            <button type="button" data-v="be">■ Hòa / BE</button>
+          </div>
+        </div>
+        <div class="full"><label>Ảnh chart</label>
+          <div class="drop" id="drop">
+            Nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd> để dán ảnh chart, hoặc click chọn / kéo-thả file
+            <div class="hint">// screenshot từ TradingView / MT5 dán thẳng vào đây</div>
+            <input type="file" id="f_img" accept="image/*" hidden>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:22px;display:flex;gap:11px">
+        <button class="btn" id="save">Lưu giao dịch →</button>
+        <button class="btn ghost" id="clear">Xóa form</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section class="view" id="log">
+    <div class="filters">
+      <div class="fld"><label>Cặp</label><select id="flt_pair"><option value="">Tất cả</option></select></div>
+      <div class="fld"><label>Phương pháp</label><select id="flt_method"><option value="">Tất cả</option></select></div>
+      <div class="fld"><label>Kết quả</label><select id="flt_result"><option value="">Tất cả</option><option value="win">Thắng</option><option value="loss">Thua</option><option value="be">Hòa/BE</option></select></div>
+      <div class="fld"><label>Ngày</label><input type="date" id="flt_date"></div>
+      <button class="btn ghost" id="flt_reset" style="padding:9px 16px">Reset</button>
+    </div>
+    <div id="logList"></div>
+  </section>
+
+  <!-- DAY -->
+  <section class="view" id="day">
+    <div class="filters">
+      <div class="fld"><label>Chọn ngày giao dịch</label><input type="date" id="day_date"></div>
+    </div>
+    <div id="dayStats" class="stats" style="margin-bottom:20px"></div>
+    <div id="dayList"></div>
+  </section>
+
+  <!-- DASH -->
+  <section class="view" id="dash">
+    <div class="stats" id="statCards"></div>
+    <h2 class="sec">Win rate theo phương pháp</h2>
+    <div class="breakdown" id="byMethod"></div>
+    <h2 class="sec">Win rate theo khung giờ</h2>
+    <div class="breakdown" id="bySession"></div>
+    <h2 class="sec">Win rate theo khung thời gian</h2>
+    <div class="breakdown" id="byTf"></div>
+  </section>
+</div>
+
+<div class="lb" id="lb"><img id="lbImg" alt=""></div>
+<div class="toast" id="toast">Đã lưu ✓</div>
+
+<script>
+const KEY='trade_journal_v1';
+const $=s=>document.querySelector(s);
+let trades=JSON.parse(localStorage.getItem(KEY)||'[]');
+let curImg=null,curResult=null;
+const RES={win:['Thắng'],loss:['Thua'],be:['Hòa/BE']};
+
+updateCount();
+
+// tabs
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');$('#'+t.dataset.tab).classList.add('on');
+  if(t.dataset.tab==='log')renderLog();
+  if(t.dataset.tab==='day')renderDay();
+  if(t.dataset.tab==='dash')renderDash();
+});
+
+$('#f_date').value=new Date().toISOString().slice(0,10);
+
+// result
+$('#f_result').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  $('#f_result').querySelectorAll('button').forEach(x=>x.classList.remove('pick'));
+  b.classList.add('pick');curResult=b.dataset.v;
+});
+
+// image: click, file, paste, drag-drop
+const drop=$('#drop'),fimg=$('#f_img');
+drop.onclick=()=>fimg.click();
+fimg.onchange=e=>{if(e.target.files[0])readImg(e.target.files[0]);};
+window.addEventListener('paste',e=>{
+  if(!$('#new').classList.contains('on'))return;
+  const it=[...e.clipboardData.items].find(i=>i.type.startsWith('image'));
+  if(it){readImg(it.getAsFile());toast('Đã dán ảnh ✓');}
+});
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag');}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image'))readImg(f);});
+
+function readImg(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const max=1100,sc=Math.min(1,max/img.width);
+      const c=document.createElement('canvas');
+      c.width=img.width*sc;c.height=img.height*sc;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      curImg=c.toDataURL('image/jpeg',.72);
+      drop.classList.add('has');
+      drop.innerHTML='<img src="'+curImg+'"><div class="hint">click để đổi ảnh khác</div>';
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(file);
+}
+
+// save
+$('#save').onclick=()=>{
+  const t={id:Date.now(),date:$('#f_date').value,pair:$('#f_pair').value.trim().toUpperCase(),
+    session:$('#f_session').value,tf:$('#f_tf').value,method:$('#f_method').value.trim(),
+    reason:$('#f_reason').value.trim(),result:curResult,img:curImg};
+  if(!t.pair){toast('⚠ Nhập cặp tiền',1);return;}
+  if(!t.result){toast('⚠ Chọn kết quả',1);return;}
+  trades.unshift(t);persist();clearForm();updateCount();toast('Đã lưu ✓');
+};
+$('#clear').onclick=clearForm;
+function clearForm(){
+  ['#f_pair','#f_method','#f_reason','#f_session','#f_tf'].forEach(s=>$(s).value='');
+  curImg=null;curResult=null;
+  drop.classList.remove('has');
+  drop.innerHTML='Nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd> để dán ảnh chart, hoặc click chọn / kéo-thả file<div class="hint">// screenshot từ TradingView / MT5 dán thẳng vào đây</div><input type="file" id="f_img" accept="image/*" hidden>';
+  const ni=$('#drop input');fimg2();
+}
+function fimg2(){const el=$('#drop input');if(el){el.onchange=e=>{if(e.target.files[0])readImg(e.target.files[0]);};}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(trades));}catch(e){toast('⚠ Bộ nhớ đầy',1);}}
+function updateCount(){$('#cnt').textContent=trades.length;}
+
+// entry template
+function entryHTML(t){return `
+  <div class="entry">
+    ${t.img?`<img class="thumb" src="${t.img}" onclick="lightbox('${t.id}')">`:'<div class="noimg">NO<br>CHART</div>'}
+    <div class="meta">
+      <div class="toprow">
+        <span class="pair">${t.pair}</span>
+        <span class="res ${t.result}">${RES[t.result][0]}</span>
+        <span class="chip">${t.date}</span>
+        ${t.method?`<span class="chip">${esc(t.method)}</span>`:''}
+        ${t.session?`<span class="chip">${esc(t.session)}</span>`:''}
+        ${t.tf?`<span class="chip">${t.tf}</span>`:''}
+      </div>
+      ${t.reason?`<div class="reason">${esc(t.reason)}</div>`:''}
+    </div>
+    <button class="del" onclick="del(${t.id})" title="Xóa">✕</button>
+  </div>`;}
+
+// LOG
+function renderLog(){
+  fillFilter('#flt_pair','pair');fillFilter('#flt_method','method');
+  const fp=$('#flt_pair').value,fm=$('#flt_method').value,fr=$('#flt_result').value,fd=$('#flt_date').value;
+  const list=trades.filter(t=>(!fp||t.pair===fp)&&(!fm||t.method===fm)&&(!fr||t.result===fr)&&(!fd||t.date===fd));
+  $('#logList').innerHTML=list.length?list.map(entryHTML).join(''):'<div class="empty">Chưa có giao dịch nào khớp bộ lọc.</div>';
+}
+function fillFilter(sel,field){
+  const s=$(sel),cur=s.value;
+  const vals=[...new Set(trades.map(t=>t[field]).filter(Boolean))].sort();
+  s.innerHTML='<option value="">Tất cả</option>'+vals.map(v=>`<option>${esc(v)}</option>`).join('');
+  s.value=cur;
+}
+['#flt_pair','#flt_method','#flt_result','#flt_date'].forEach(s=>$(s).onchange=renderLog);
+$('#flt_reset').onclick=()=>{['#flt_pair','#flt_method','#flt_result','#flt_date'].forEach(s=>$(s).value='');renderLog();};
+
+// DAY
+$('#day_date').onchange=renderDay;
+function renderDay(){
+  const d=$('#day_date');
+  if(!d.value)d.value=new Date().toISOString().slice(0,10);
+  const list=trades.filter(t=>t.date===d.value);
+  const w=list.filter(t=>t.result==='win').length,l=list.filter(t=>t.result==='loss').length,
+        be=list.length-w-l,dec=w+l,wr=dec?Math.round(w/dec*100):0;
+  $('#dayStats').innerHTML=list.length?`
+    ${stat('Lệnh trong ngày',list.length)}
+    ${stat('Win rate',wr+'%',wr>=50?'win':'loss')}
+    ${stat('Thắng',w,'win')}${stat('Thua',l,'loss')}${stat('Hòa/BE',be)}`:'';
+  $('#dayList').innerHTML=list.length?list.map(entryHTML).join(''):'<div class="empty">Không có giao dịch trong ngày này.</div>';
+}
+
+// DASH
+function renderDash(){
+  const n=trades.length,w=trades.filter(t=>t.result==='win').length,
+        l=trades.filter(t=>t.result==='loss').length,be=n-w-l,dec=w+l,wr=dec?Math.round(w/dec*100):0;
+  $('#statCards').innerHTML=`
+    ${stat('Tổng lệnh',n)}${stat('Win rate',wr+'%',wr>=50?'win':'loss')}
+    ${stat('Thắng',w,'win')}${stat('Thua',l,'loss')}${stat('Hòa / BE',be)}`;
+  group('#byMethod','method');group('#bySession','session');group('#byTf','tf');
+}
+function stat(k,v,cls=''){return `<div class="stat"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`;}
+function group(sel,field){
+  const map={};
+  trades.forEach(t=>{const k=t[field]||'(không rõ)';(map[k]=map[k]||{w:0,l:0,n:0});map[k].n++;
+    if(t.result==='win')map[k].w++;else if(t.result==='loss')map[k].l++;});
+  const rows=Object.entries(map).map(([k,v])=>{const dec=v.w+v.l,wr=dec?Math.round(v.w/dec*100):0;return{k,...v,wr,dec};})
+    .sort((a,b)=>b.wr-a.wr||b.n-a.n);
+  $(sel).innerHTML=rows.length?rows.map(r=>`
+    <div class="brow">
+      <div class="name">${esc(r.k)}</div>
+      <div class="n">${r.w}/${r.dec}</div>
+      <div class="bar"><i style="width:${r.wr}%"></i></div>
+      <div class="pct" style="color:${r.wr>=50?'var(--win)':'var(--loss)'}">${r.wr}%</div>
+    </div>`).join(''):'<div style="padding:15px 0;color:var(--mut);font-family:var(--mono);font-size:13px">Chưa có dữ liệu.</div>';
+}
+
+// misc
+window.del=id=>{if(confirm('Xóa lệnh này?')){trades=trades.filter(t=>t.id!==id);persist();updateCount();renderLog();renderDay();}};
+window.lightbox=id=>{const t=trades.find(x=>x.id==id);if(t&&t.img){$('#lbImg').src=t.img;$('#lb').classList.add('on');}};
+$('#lb').onclick=()=>$('#lb').classList.remove('on');
+let tmr;function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('on');clearTimeout(tmr);tmr=setTimeout(()=>el.classList.remove('on'),1800);}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+</script>
+</body>
+</html>
